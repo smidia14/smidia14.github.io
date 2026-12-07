@@ -10,46 +10,46 @@
     "href": "/download/",
     "filhos": [
       {
+        "titulo": "Livros",
         "filhos": [],
-        "href": "/download/livros/",
         "ativo": true,
-        "titulo": "Livros"
+        "href": "/download/livros/"
       },
       {
-        "filhos": [],
         "ativo": true,
+        "filhos": [],
         "href": "/download/semana-da-mordomia-crista/",
         "titulo": "Semana da Mordomia Cristã"
       },
       {
-        "filhos": [],
-        "href": "/download/semana-de-oracao/",
         "titulo": "Semana de Oração",
+        "href": "/download/semana-de-oracao/",
+        "filhos": [],
         "ativo": true
       },
       {
         "filhos": [],
+        "titulo": "Semana de Reavivamento",
         "href": "/download/semana-de-reavivamento/",
-        "ativo": true,
-        "titulo": "Semana de Reavivamento"
+        "ativo": true
       },
       {
-        "filhos": [],
         "href": "/download/semana-do-calvario/",
+        "filhos": [],
         "ativo": true,
         "titulo": "Semana do Calvário"
       },
       {
-        "href": "/download/semana-juvenil/",
+        "titulo": "Semana Juvenil",
         "filhos": [],
-        "ativo": true,
-        "titulo": "Semana Juvenil"
+        "href": "/download/semana-juvenil/",
+        "ativo": true
       },
       {
-        "href": "/download/cursos-e-estudos/",
         "titulo": "Cursos e Estudos",
-        "ativo": true,
-        "filhos": []
+        "href": "/download/cursos-e-estudos/",
+        "filhos": [],
+        "ativo": true
       }
     ],
     "ativo": true
@@ -65,78 +65,78 @@
     "href": "/departamentos/",
     "filhos": [
       {
-        "href": "/departamentos/evangelismo/",
-        "filhos": [],
         "titulo": "EVANGELISMO",
+        "filhos": [],
+        "href": "/departamentos/evangelismo/",
         "ativo": true
       },
       {
-        "ativo": true,
         "filhos": [
           {
-            "titulo": "Materiais",
-            "ativo": false,
             "href": "/departamentos/saude/materiais/",
-            "filhos": []
+            "filhos": [],
+            "ativo": false,
+            "titulo": "Materiais"
           }
         ],
+        "ativo": true,
         "titulo": "Saúde",
         "href": "/departamentos/saude/"
       },
       {
+        "titulo": "Jovens",
         "ativo": true,
         "filhos": [
           {
-            "ativo": true,
-            "filhos": [],
             "href": "/departamentos/jovens/semana-da-juventude/",
-            "titulo": "Semana da Juventude"
+            "ativo": true,
+            "titulo": "Semana da Juventude",
+            "filhos": []
           }
         ],
-        "titulo": "Jovens",
         "href": "/departamentos/jovens/"
       },
       {
-        "titulo": "Escola Sabatina",
-        "href": "/departamentos/escola-sabatina/",
         "ativo": true,
-        "filhos": []
+        "filhos": [],
+        "titulo": "Escola Sabatina",
+        "href": "/departamentos/escola-sabatina/"
       },
       {
         "titulo": "Crianças",
-        "ativo": true,
+        "filhos": [],
         "href": "/departamentos/criancas/",
-        "filhos": []
+        "ativo": true
       },
       {
         "titulo": "Secretária",
-        "ativo": true,
         "filhos": [],
+        "ativo": true,
         "href": "/departamentos/secretaria/"
       },
       {
+        "filhos": [],
         "titulo": "Família",
-        "href": "/departamentos/familia/",
         "ativo": true,
-        "filhos": []
+        "href": "/departamentos/familia/"
       },
       {
         "ativo": true,
-        "titulo": "Bom Samaritano",
         "filhos": [],
-        "href": "/departamentos/bom-samaritano/"
+        "href": "/departamentos/bom-samaritano/",
+        "titulo": "Bom Samaritano"
       },
       {
         "titulo": "Educação",
+        "filhos": [],
         "href": "/departamentos/educacao/",
-        "ativo": false,
-        "filhos": []
+        "ativo": false
       },
       {
-        "href": "/departamentos/literario/",
+        "filhos": [],
         "titulo": "Literário",
         "ativo": true,
-        "filhos": []
+        "href": "/departamentos/literario/"
       }
     ],
     "ativo": true
@@ -147,33 +147,33 @@
     "filhos": [
       {
         "href": "/doutrinas/principios-de-fe/",
-        "filhos": [],
         "titulo": "Princípios de Fé",
+        "filhos": [],
         "ativo": true
       },
       {
+        "href": "/doutrinas/manual-de-igreja/",
         "ativo": true,
-        "filhos": [],
         "titulo": "Manual de Igreja",
-        "href": "/doutrinas/manual-de-igreja/"
-      },
-      {
-        "href": "/doutrinas/manual-de-normas-e-funcoes/",
-        "titulo": "Manual de Normas e Funções",
-        "ativo": true,
         "filhos": []
       },
       {
-        "href": "/doutrinas/evangelismo-e-liturgia/",
-        "titulo": "Evangelismo e liturgia",
-        "filhos": [],
-        "ativo": true
-      },
-      {
+        "titulo": "Manual de Normas e Funções",
         "filhos": [],
         "ativo": true,
-        "href": "/doutrinas/renovacao-de-nossa-fidelidade/",
-        "titulo": "Renovação de Nossa Fidelidade"
+        "href": "/doutrinas/manual-de-normas-e-funcoes/"
+      },
+      {
+        "ativo": true,
+        "href": "/doutrinas/evangelismo-e-liturgia/",
+        "filhos": [],
+        "titulo": "Evangelismo e liturgia"
+      },
+      {
+        "ativo": true,
+        "filhos": [],
+        "titulo": "Renovação de Nossa Fidelidade",
+        "href": "/doutrinas/renovacao-de-nossa-fidelidade/"
       },
       {
         "ativo": true,
@@ -207,85 +207,85 @@
     "href": "/diversos/",
     "filhos": [
       {
-        "titulo": "Diversos",
-        "href": "/diversos/diversos/",
-        "ativo": true,
         "filhos": [
           {
+            "ativo": true,
             "filhos": [
               {
-                "titulo": "Cristo e o Natal",
                 "ativo": true,
+                "titulo": "Cristo e o Natal",
                 "filhos": [],
                 "href": "/diversos/diversos/sermoes/cristo-e-o-natal/"
               },
               {
-                "filhos": [],
                 "ativo": true,
-                "titulo": "A Oração de Jabez",
-                "href": "/diversos/diversos/sermoes/a-oracao-de-jabez/"
+                "filhos": [],
+                "href": "/diversos/diversos/sermoes/a-oracao-de-jabez/",
+                "titulo": "A Oração de Jabez"
               },
               {
+                "ativo": true,
+                "filhos": [],
                 "href": "/diversos/diversos/sermoes/como-o-senhor-da-vida-da-vida/",
-                "titulo": "Como o Senhor da Vida dá Vida?",
-                "filhos": [],
-                "ativo": true
+                "titulo": "Como o Senhor da Vida dá Vida?"
               },
               {
                 "ativo": true,
-                "titulo": "Pr. Adalicio",
+                "href": "/diversos/diversos/sermoes/pr-adalicio/",
                 "filhos": [],
-                "href": "/diversos/diversos/sermoes/pr-adalicio/"
+                "titulo": "Pr. Adalicio"
               }
             ],
             "href": "/diversos/diversos/sermoes/",
-            "ativo": true,
             "titulo": "Sermões"
           },
           {
-            "filhos": [],
-            "ativo": true,
             "href": "/diversos/diversos/biblia-online/",
-            "titulo": "Bíblia Online"
+            "titulo": "Bíblia Online",
+            "ativo": true,
+            "filhos": []
           },
           {
-            "filhos": [],
-            "ativo": true,
             "titulo": "Estatuto",
-            "href": "/diversos/diversos/estatuto/"
+            "filhos": [],
+            "href": "/diversos/diversos/estatuto/",
+            "ativo": true
           },
           {
             "titulo": "Nossa História",
-            "ativo": true,
             "href": "/diversos/diversos/nossa-historia/",
             "filhos": [
               {
+                "titulo": "Histórico",
                 "href": "/diversos/diversos/nossa-historia/historico/",
                 "filhos": [],
-                "ativo": true,
-                "titulo": "Histórico"
+                "ativo": true
               }
-            ]
+            ],
+            "ativo": true
           },
           {
-            "href": "/diversos/diversos/contato/",
             "titulo": "Contato",
+            "filhos": [],
             "ativo": false,
-            "filhos": []
+            "href": "/diversos/diversos/contato/"
           },
           {
             "filhos": [],
-            "href": "/diversos/diversos/testemunhos-ellen-g-white/",
             "ativo": false,
-            "titulo": "Testemunhos ELLEN G.WHITE"
+            "titulo": "Testemunhos ELLEN G.WHITE",
+            "href": "/diversos/diversos/testemunhos-ellen-g-white/"
           },
           {
             "titulo": "Protocolo",
-            "ativo": false,
             "href": "/diversos/diversos/protocolo/",
-            "filhos": []
+            "filhos": [],
+            "ativo": false
           }
-        ]
+        ],
+        "href": "/diversos/diversos/",
+        "titulo": "Diversos",
+        "ativo": true
       }
     ],
     "ativo": true
