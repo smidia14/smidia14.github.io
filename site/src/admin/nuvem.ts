@@ -9,6 +9,8 @@
 //   paginas/<nome>        textos de páginas criados ou editados no painel
 //   imagens/<id>          imagens enviadas pelo painel (WebP leve, em texto "data:")
 //   equipe/<e-mail>       quem pode usar o painel (só a dona cadastra)
+//   visitas/<id>          uma visita a uma página (contador anônimo do site; vira resumo)
+//   resumos/<AAAA-MM-DD>  totais de cada dia (Estatísticas)
 // O GitHub busca esses dados a cada 10 minutos e atualiza o site
 // (site/scripts/baixar_painel.py e .github/workflows/sincronizar.yml).
 import { initializeApp } from "firebase/app";
@@ -24,7 +26,23 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, writeBatch, serverTimestamp } from "firebase/firestore";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  deleteDoc,
+  addDoc,
+  writeBatch,
+  serverTimestamp,
+  query,
+  where,
+  documentId,
+  Timestamp,
+  runTransaction,
+} from "firebase/firestore";
 import { firebaseConfig, EMAIL_DONO } from "./firebase-config";
 
 export const configurado = !!firebaseConfig.apiKey;
@@ -222,4 +240,76 @@ export async function incluirNaEquipe(email: string, nome: string) {
 }
 export async function tirarDaEquipe(email: string) {
   await deleteDoc(doc(db!, "equipe", email));
+}
+
+// ---- Estatísticas ----
+export interface Visita {
+  id: string;
+  quando: Date;
+  pagina: string;
+  titulo: string;
+  origem: string;
+  sessao: string;
+  entrada: boolean;
+  retorno: boolean;
+  dispositivo: string;
+  sistema: string;
+  navegador: string;
+  idioma: string;
+  pais: string;
+  estado: string;
+  cidade: string;
+  tempo: number;
+  rolagem: number;
+  acoes: string[];
+}
+/** Visitas individuais ainda não resumidas, a partir de uma data. */
+export async function lerVisitas(desde?: Date): Promise<Visita[]> {
+  const col = collection(db!, "visitas");
+  const r = await getDocs(desde ? query(col, where("quando", ">=", Timestamp.fromDate(desde))) : col);
+  return r.docs.map((d) => {
+    const v = d.data();
+    return {
+      id: d.id,
+      quando: (v.quando as Timestamp)?.toDate?.() ?? new Date(0),
+      pagina: String(v.pagina ?? ""),
+      titulo: String(v.titulo ?? ""),
+      origem: String(v.origem ?? ""),
+      sessao: String(v.sessao ?? ""),
+      entrada: !!v.entrada,
+      retorno: !!v.retorno,
+      dispositivo: String(v.dispositivo ?? ""),
+      sistema: String(v.sistema ?? ""),
+      navegador: String(v.navegador ?? ""),
+      idioma: String(v.idioma ?? ""),
+      pais: String(v.pais ?? ""),
+      estado: String(v.estado ?? ""),
+      cidade: String(v.cidade ?? ""),
+      tempo: Number(v.tempo ?? 0),
+      rolagem: Number(v.rolagem ?? 0),
+      acoes: Array.isArray(v.acoes) ? v.acoes.map(String) : [],
+    };
+  });
+}
+/** Resumos de dias fechados, de "inicio" (AAAA-MM-DD) em diante. */
+export async function lerResumos(inicio: string): Promise<Record<string, unknown>[]> {
+  const r = await getDocs(query(collection(db!, "resumos"), where(documentId(), ">=", inicio)));
+  return r.docs.map((d) => d.data());
+}
+/**
+ * Fecha um dia: grava o resumo (se ninguém da equipe gravou antes) e apaga as visitas
+ * individuais daquele dia. Se duas pessoas abrirem as estatísticas ao mesmo tempo, só a
+ * primeira grava (transação), e as duas só apagam o que já está no resumo.
+ */
+export async function fecharDia(dia: string, resumo: object, ids: string[]) {
+  const ref = doc(db!, "resumos", dia);
+  await runTransaction(db!, async (tr) => {
+    const atual = await tr.get(ref);
+    if (!atual.exists()) tr.set(ref, resumo);
+  });
+  for (let i = 0; i < ids.length; i += 400) {
+    const lote = writeBatch(db!);
+    for (const id of ids.slice(i, i + 400)) lote.delete(doc(db!, "visitas", id));
+    await lote.commit();
+  }
 }

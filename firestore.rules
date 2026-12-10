@@ -44,6 +44,45 @@ service cloud.firestore {
         && request.resource.data.dados.size() < 1000000;
       allow delete: if daEquipe();
     }
+    // ESTATÍSTICAS DO SITE (contador anônimo: site/src/scripts/contador.ts)
+    // Qualquer visitante pode CRIAR um registro de visita, mas só com exatamente estes campos,
+    // nos tamanhos certos e com a hora do próprio servidor (não dá para inventar datas).
+    // Ninguém de fora consegue ler, mudar ou apagar. Só a equipe lê (painel → Estatísticas).
+    function texto(d, campo, max) {
+      return d[campo] is string && d[campo].size() <= max;
+    }
+    match /visitas/{id} {
+      allow read, delete: if daEquipe();
+      allow update: if false;
+      allow create: if id.size() <= 40
+        && request.resource.data.keys().hasOnly(['pagina', 'titulo', 'origem', 'sessao', 'entrada', 'retorno',
+             'dispositivo', 'sistema', 'navegador', 'idioma', 'pais', 'estado', 'cidade', 'tempo', 'rolagem', 'acoes', 'quando'])
+        && request.resource.data.keys().hasAll(['pagina', 'sessao', 'quando'])
+        && request.resource.data.quando == request.time
+        && texto(request.resource.data, 'pagina', 200)
+        && texto(request.resource.data, 'sessao', 20)
+        && (!('titulo' in request.resource.data) || texto(request.resource.data, 'titulo', 200))
+        && (!('origem' in request.resource.data) || texto(request.resource.data, 'origem', 60))
+        && (!('dispositivo' in request.resource.data) || texto(request.resource.data, 'dispositivo', 20))
+        && (!('sistema' in request.resource.data) || texto(request.resource.data, 'sistema', 20))
+        && (!('navegador' in request.resource.data) || texto(request.resource.data, 'navegador', 20))
+        && (!('idioma' in request.resource.data) || texto(request.resource.data, 'idioma', 10))
+        && (!('pais' in request.resource.data) || texto(request.resource.data, 'pais', 60))
+        && (!('estado' in request.resource.data) || texto(request.resource.data, 'estado', 60))
+        && (!('cidade' in request.resource.data) || texto(request.resource.data, 'cidade', 80))
+        && (!('entrada' in request.resource.data) || request.resource.data.entrada is bool)
+        && (!('retorno' in request.resource.data) || request.resource.data.retorno is bool)
+        && (!('tempo' in request.resource.data) || (request.resource.data.tempo is int
+             && request.resource.data.tempo >= 0 && request.resource.data.tempo <= 86400))
+        && (!('rolagem' in request.resource.data) || (request.resource.data.rolagem is int
+             && request.resource.data.rolagem >= 0 && request.resource.data.rolagem <= 100))
+        && (!('acoes' in request.resource.data) || (request.resource.data.acoes is list
+             && request.resource.data.acoes.size() <= 30));
+    }
+    // Totais de cada dia (o painel junta as visitas do dia e apaga os registros individuais)
+    match /resumos/{dia} {
+      allow read, write: if daEquipe();
+    }
     match /equipe/{pessoa} {
       allow read: if dono() || (logado() && pessoa == email());
       allow write: if dono();

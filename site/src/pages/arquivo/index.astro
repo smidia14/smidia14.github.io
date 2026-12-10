@@ -5,7 +5,8 @@ import { getCollection } from "astro:content";
 import MoldeInterno from "../../layouts/MoldeInterno.astro";
 import { menu } from "../../lib/menu";
 
-const fora = await getCollection("paginas", (p) => !p.data.esta_no_menu);
+// (só as que vieram do site antigo: as criadas depois, como "Privacidade", não entram)
+const fora = await getCollection("paginas", (p) => !p.data.esta_no_menu && !!p.data.url_original);
 
 // Agrupa pelo começo do endereço antigo: /news/, /products/, /departamento/...
 const grupos = new Map<string, typeof fora>();

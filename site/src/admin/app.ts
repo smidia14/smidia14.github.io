@@ -6,6 +6,7 @@
 // qualquer e-mail entra e as alterações ficam só neste navegador.
 import { GRUPOS, ESCOLA_SABATINA, nomeDaSecao, grupoDaSecao } from "./secoes";
 import * as nuvem from "./nuvem";
+import { telaEstatisticas, montarEstatisticas, type Contexto as ContextoEst } from "./estatisticas";
 import { EMAIL_DONO } from "./firebase-config";
 
 // ---------------------------------------------------------------------------
@@ -304,6 +305,7 @@ const ICONES: Record<string, string> = {
   video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
   lapis: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
   equipe: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+  grafico: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
   olho: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
 };
 const icone = (nome: string) =>
@@ -365,6 +367,11 @@ function desenhar() {
   else if (r === "livros") raiz.innerHTML = telaLivros();
   else if (r === "equipe" && ehDono()) raiz.innerHTML = telaEquipe();
   else if (r === "menu") raiz.innerHTML = telaMenu();
+  else if (r === "estatisticas") {
+    const ctx = contextoEstatisticas();
+    raiz.innerHTML = telaEstatisticas(ctx);
+    void montarEstatisticas(raiz, ctx);
+  }
   else if (r === "aba-nova") raiz.innerHTML = telaAba(null);
   else if (r.startsWith("aba/")) raiz.innerHTML = telaAba(r.slice(4));
   else if (r.startsWith("pagina/")) raiz.innerHTML = telaPagina(decodeURIComponent(r.slice(7)));
@@ -456,6 +463,7 @@ function telaInicio() {
       ${cartao("#/transmissoes", "video", "Transmissões", "Horários dos cultos e aviso de congresso ou culto especial.")}
       ${cartao("#/pagina-inicial", "casa", "Página inicial", "Trocar as capas e os cartões da página inicial.")}
       ${cartao("#/livros", "vitrine", "Livros da vitrine", "Livros à venda e o texto de “Como comprar”.")}
+      ${cartao("#/estatisticas", "grafico", "Estatísticas", "Quantas pessoas visitam, de onde vêm e o que mais leem.")}
       ${cartao("#/menu", "menu", "Menu e páginas", "Ligar ou desligar abas, mudar de lugar e criar páginas novas.")}
       ${ehDono() ? cartao("#/equipe", "equipe", "Equipe", "Quem pode entrar no painel.") : ""}
     </div>`);
@@ -940,6 +948,23 @@ function enderecoLivre(base: string) {
   let href = base;
   for (let n = 2; usados.has(href); n++) href = base.replace(/\/$/, `-${n}/`);
   return href;
+}
+
+/** Para a tela Estatísticas: abas ativas do menu e materiais visíveis (para achar páginas sem visitas). */
+function contextoEstatisticas(): ContextoEst {
+  const abas: { href: string; titulo: string }[] = [];
+  const percorrer = (lista: ItemMenu[]) => {
+    for (const item of lista) {
+      if (item.ativo === false) continue; // aba desligada (e as de dentro dela) não aparece no site
+      if (item.href.startsWith("/")) abas.push({ href: item.href, titulo: item.titulo });
+      percorrer(item.filhos);
+    }
+  };
+  percorrer(dados.menu);
+  const materiais = dados.materiais.filter((m) => !m.esconder).map((m) => ({ href: `/biblioteca/${m.slug}/`, titulo: m.titulo }));
+  const vistos = new Set<string>();
+  const paginasDoSite = [...abas, ...materiais].filter((p) => !vistos.has(p.href) && vistos.add(p.href));
+  return { moldura, e, demo: DEMO, paginasDoSite };
 }
 
 function telaMenu() {

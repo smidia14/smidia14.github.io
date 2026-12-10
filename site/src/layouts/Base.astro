@@ -32,7 +32,7 @@ const enderecoCompleto = new URL(Astro.url.pathname, Astro.site).href;
          para um código ou quadro de outro lugar, o navegador bloquearia. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; media-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com https://accounts.google.com https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; media-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com https://accounts.google.com https://www.google.com; connect-src 'self' https://firestore.googleapis.com https://get.geojs.io; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
@@ -67,6 +67,10 @@ const enderecoCompleto = new URL(Astro.url.pathname, Astro.site).href;
     </main>
     <Rodape colado={rodapeColado} />
 
+    <script>
+      // contador de visitas anônimo (estatísticas do painel; veja src/scripts/contador.ts)
+      import "../scripts/contador";
+    </script>
     <script>
       // Elementos com a classe "surgir" aparecem suavemente quando entram na tela
       const observador = new IntersectionObserver(
