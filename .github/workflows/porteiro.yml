@@ -1,0 +1,77 @@
+# PORTEIRO — repete os ataques da blindagem (A1–A23) a cada mudança.
+# Se algum ataque voltar a funcionar, este workflow falha e o site NÃO é publicado
+# (o "Publicar o site" chama o porteiro antes de tudo). Os ataques ao banco rodam num
+# EMULADOR do Firestore: nada é feito no banco real nem no site no ar.
+# Detalhes de cada ataque: seguranca/testes/ e HANDOFF.md.
+
+name: Porteiro (ataques de segurança)
+
+on:
+  push:
+    branches-ignore: [main] # no main o porteiro roda dentro do "Publicar o site"
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  atacar:
+    name: Repetir os ataques
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Baixar o projeto (com todo o histórico, para procurar segredos antigos)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            site/package-lock.json
+            seguranca/package-lock.json
+
+      - name: Preparar Java (para o emulador do Firestore)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Preparar Python (PDFs e imagens)
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar
+        run: |
+          npm ci --prefix site
+          npm ci --prefix seguranca
+          pip install --quiet "pymupdf==1.28.*" "pillow==12.*" "requests==2.*"
+
+      - name: "A1, A2, A7, A13, A14, A16 — ataques às regras do banco (emulador)"
+        working-directory: seguranca
+        run: npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-porteiro "node --test testes/regras.test.mjs"
+
+      - name: "A10 — XSS contra a limpeza do painel"
+        working-directory: seguranca
+        run: node --test testes/sanitizar.test.mjs
+
+      - name: "A3, A10, A20 — site montado com dados envenenados"
+        working-directory: seguranca
+        run: node --test testes/site.test.mjs
+
+      - name: "A3, A12, A17, A22 — segredos no projeto e no histórico"
+        working-directory: seguranca
+        run: node --test testes/segredos.test.mjs
+
+      - name: "A11 — upload: PDF e imagem só do tipo certo"
+        run: python -m unittest seguranca/testes/arquivos_test.py -v
+
+      - name: "A19 — dependências com falha grave"
+        run: npm audit --prefix site --omit=dev --audit-level=high

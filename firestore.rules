@@ -51,33 +51,35 @@ service cloud.firestore {
     function texto(d, campo, max) {
       return d[campo] is string && d[campo].size() <= max;
     }
+    function visitaValida(id, d) {
+      return id.matches('^[a-z0-9]{16}-[a-z0-9]{8}$')
+        && d.keys().hasOnly(['pagina', 'titulo', 'origem', 'sessao', 'entrada', 'retorno',
+             'dispositivo', 'sistema', 'navegador', 'idioma', 'pais', 'estado', 'cidade', 'tempo', 'rolagem', 'acoes', 'quando'])
+        && d.keys().hasAll(['pagina', 'sessao', 'quando'])
+        && d.quando == request.time
+        // SEGURANÇA: o endereço tem que ser de uma página do próprio site ("/algo/"); nada de
+        // "javascript:", "//outro-site" ou "https://..." (o painel mostra isso como link)
+        && d.pagina is string && d.pagina.matches('^/[A-Za-z0-9/._~%-]{0,199}$') && !d.pagina.matches('^//.*')
+        && d.sessao is string && d.sessao.matches('^[a-z0-9]{16}$') && id.matches('^' + d.sessao + '-.*')
+        && (!('titulo' in d) || texto(d, 'titulo', 200))
+        && (!('origem' in d) || (d.origem is string && d.origem.matches('^[a-z0-9().:_ -]{0,60}$')))
+        && (!('dispositivo' in d) || d.dispositivo in ['Celular', 'Computador', 'Tablet'])
+        && (!('sistema' in d) || d.sistema in ['Android', 'iPhone/iPad', 'Windows', 'Mac', 'Chromebook', 'Linux', 'Outro'])
+        && (!('navegador' in d) || d.navegador in ['Edge', 'Samsung Internet', 'Opera', 'Firefox', 'Facebook/Instagram', 'Chrome', 'Safari', 'Outro'])
+        && (!('idioma' in d) || (d.idioma is string && d.idioma.matches('^[A-Za-z-]{0,10}$')))
+        && (!('pais' in d) || texto(d, 'pais', 60))
+        && (!('estado' in d) || texto(d, 'estado', 60))
+        && (!('cidade' in d) || texto(d, 'cidade', 80))
+        && (!('entrada' in d) || d.entrada is bool)
+        && (!('retorno' in d) || d.retorno is bool)
+        && (!('tempo' in d) || (d.tempo is int && d.tempo >= 0 && d.tempo <= 86400))
+        && (!('rolagem' in d) || (d.rolagem is int && d.rolagem >= 0 && d.rolagem <= 100))
+        && (!('acoes' in d) || (d.acoes is list && d.acoes.size() <= 30));
+    }
     match /visitas/{id} {
       allow read, delete: if daEquipe();
       allow update: if false;
-      allow create: if id.size() <= 40
-        && request.resource.data.keys().hasOnly(['pagina', 'titulo', 'origem', 'sessao', 'entrada', 'retorno',
-             'dispositivo', 'sistema', 'navegador', 'idioma', 'pais', 'estado', 'cidade', 'tempo', 'rolagem', 'acoes', 'quando'])
-        && request.resource.data.keys().hasAll(['pagina', 'sessao', 'quando'])
-        && request.resource.data.quando == request.time
-        && texto(request.resource.data, 'pagina', 200)
-        && texto(request.resource.data, 'sessao', 20)
-        && (!('titulo' in request.resource.data) || texto(request.resource.data, 'titulo', 200))
-        && (!('origem' in request.resource.data) || texto(request.resource.data, 'origem', 60))
-        && (!('dispositivo' in request.resource.data) || texto(request.resource.data, 'dispositivo', 20))
-        && (!('sistema' in request.resource.data) || texto(request.resource.data, 'sistema', 20))
-        && (!('navegador' in request.resource.data) || texto(request.resource.data, 'navegador', 20))
-        && (!('idioma' in request.resource.data) || texto(request.resource.data, 'idioma', 10))
-        && (!('pais' in request.resource.data) || texto(request.resource.data, 'pais', 60))
-        && (!('estado' in request.resource.data) || texto(request.resource.data, 'estado', 60))
-        && (!('cidade' in request.resource.data) || texto(request.resource.data, 'cidade', 80))
-        && (!('entrada' in request.resource.data) || request.resource.data.entrada is bool)
-        && (!('retorno' in request.resource.data) || request.resource.data.retorno is bool)
-        && (!('tempo' in request.resource.data) || (request.resource.data.tempo is int
-             && request.resource.data.tempo >= 0 && request.resource.data.tempo <= 86400))
-        && (!('rolagem' in request.resource.data) || (request.resource.data.rolagem is int
-             && request.resource.data.rolagem >= 0 && request.resource.data.rolagem <= 100))
-        && (!('acoes' in request.resource.data) || (request.resource.data.acoes is list
-             && request.resource.data.acoes.size() <= 30));
+      allow create: if visitaValida(id, request.resource.data);
     }
     // Totais de cada dia (o painel junta as visitas do dia e apaga os registros individuais)
     match /resumos/{dia} {

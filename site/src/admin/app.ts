@@ -6,6 +6,7 @@
 // qualquer e-mail entra e as alterações ficam só neste navegador.
 import { GRUPOS, ESCOLA_SABATINA, nomeDaSecao, grupoDaSecao } from "./secoes";
 import * as nuvem from "./nuvem";
+import { htmlSemPerigo } from "./sanitizar";
 import { telaEstatisticas, montarEstatisticas, type Contexto as ContextoEst } from "./estatisticas";
 import { EMAIL_DONO } from "./firebase-config";
 
@@ -404,8 +405,8 @@ function telaEntrar() {
         <input type="email" name="email" required autocomplete="username" data-foco />
       </label>
       <label class="campo">
-        <span>${primeiro ? "Crie uma senha (pelo menos 6 letras ou números)" : "Senha"}</span>
-        <input type="password" name="senha" required minlength="6" autocomplete="${primeiro ? "new-password" : "current-password"}" />
+        <span>${primeiro ? "Crie uma senha (pelo menos 10 letras, números ou símbolos)" : "Senha"}</span>
+        <input type="password" name="senha" required minlength="${primeiro ? 10 : 6}" autocomplete="${primeiro ? "new-password" : "current-password"}" />
       </label>
       <button type="submit" class="botao botao-grande">${primeiro ? "Criar senha" : "Entrar"}</button>
       ${
@@ -1086,36 +1087,6 @@ async function abrirPagina(rota: string) {
   desenhar();
 }
 
-// SEGURANÇA: o texto salvo é limpo ANTES de aparecer no editor. Sem isso, alguém que gravasse
-// no banco um <img onerror=...> ou <script> faria o código rodar no navegador de quem abrisse a
-// página no painel (por exemplo, a dona) e poderia agir em nome dela.
-const TAGS_PERMITIDAS = new Set(
-  "p br h2 h3 h4 strong b em i u s a ul ol li blockquote img figure figcaption iframe hr table thead tbody tr th td div span".split(" "),
-);
-const ATRIBUTOS_PERMITIDOS = new Set(["href", "src", "alt", "title", "width", "height", "colspan", "rowspan", "allowfullscreen", "data-painel"]);
-function htmlSemPerigo(html: string): HTMLDivElement {
-  // DOMParser monta o texto num documento "morto": nada roda enquanto é analisado
-  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html");
-  const raiz = doc.body.firstElementChild as HTMLElement;
-  for (const el of [...raiz.querySelectorAll("*")].reverse()) {
-    const tag = el.tagName.toLowerCase();
-    if (!TAGS_PERMITIDAS.has(tag)) {
-      if (["script", "style", "object", "embed", "form", "input", "button", "svg", "math", "template", "link", "meta", "base"].includes(tag)) el.remove();
-      else el.replaceWith(...el.childNodes); // tag estranha: fica só o texto de dentro
-      continue;
-    }
-    for (const at of [...el.attributes]) {
-      const nome = at.name.toLowerCase();
-      const valor = at.value.trim();
-      if (!ATRIBUTOS_PERMITIDOS.has(nome)) el.removeAttribute(at.name);
-      else if ((nome === "href" || nome === "src") && !/^(https?:|mailto:|tel:|\/(?!\/)|#|painel:)/i.test(valor)) el.removeAttribute(at.name);
-    }
-    if (tag === "iframe" && !/^https:\/\/(www\.)?youtube(-nocookie)?\.com\/embed\//i.test(el.getAttribute("src") ?? "")) el.remove();
-  }
-  const div = document.createElement("div");
-  div.append(...[...raiz.childNodes].map((n) => document.importNode(n, true)));
-  return div;
-}
 
 function telaPagina(rota: string) {
   if (!editor || editor.rota !== rota) {

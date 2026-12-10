@@ -1302,3 +1302,8 @@ form:has(input[name="tipo"][value="link"]:checked) .so-link {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+.est-nome > span:not(.est-barra) {
+  position: relative;
+  display: block;
+  font-weight: 700;
+}

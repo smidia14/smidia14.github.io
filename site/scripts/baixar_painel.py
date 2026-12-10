@@ -136,9 +136,31 @@ def arquivo_da_imagem(id_):
     if ext not in ("webp", "jpg", "png", "gif"):  # só fotos (SVG pode conter código)
         print(f"::warning::imagem {id_} em formato não permitido ({ext})")
         return ""
+    try:
+        conteudo = base64.b64decode(m.group(2), validate=True)
+    except ValueError:
+        print(f"::warning::imagem {id_} com conteúdo inválido")
+        return ""
+    real = tipo_real_da_imagem(conteudo)
+    if real != ext:  # SEGURANÇA: confere os primeiros bytes (um .html disfarçado de .png é recusado)
+        print(f"::warning::imagem {id_} recusada: diz ser {ext}, mas o conteúdo é {real or 'desconhecido'}")
+        return ""
     PASTA_IMAGENS.mkdir(parents=True, exist_ok=True)
-    (PASTA_IMAGENS / f"{id_}.{ext}").write_bytes(base64.b64decode(m.group(2)))
+    (PASTA_IMAGENS / f"{id_}.{ext}").write_bytes(conteudo)
     return f"/imagens/painel/{id_}.{ext}"
+
+
+def tipo_real_da_imagem(b: bytes):
+    """Descobre o tipo da imagem pelos primeiros bytes ("assinatura"), sem confiar no nome."""
+    if b[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if b[:6] in (b"GIF87a", b"GIF89a"):
+        return "gif"
+    if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+        return "webp"
+    return None
 
 
 def gravar(arquivo: Path, dado):
