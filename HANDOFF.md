@@ -1,6 +1,6 @@
 # HANDOFF — Blindagem do site (seção A do BLINDAGEM-APPS.md)
 
-Branch: `blindagem`. **Ainda não foi para o ar** (não está no `main`). Nenhuma chave foi trocada e nenhum segredo vazado foi encontrado.
+Branch `blindagem` **juntada ao `main` e publicada em 10/12/2026** (publicação 48471867998: porteiro verde → publicado). Nenhuma chave foi trocada e nenhum segredo vazado foi encontrado.
 
 ## Como rodar o porteiro
 
@@ -45,9 +45,11 @@ Branch: `blindagem`. **Ainda não foi para o ar** (não está no `main`). Nenhum
 | A23 ataque simulado | passou | o porteiro (52 ataques) roda a cada publicação; a prova de regressão foi a rodada 48471342989 | – |
 | Extra: clickjacking no `/admin` | corrigido e passou | trava anti-moldura e CSP no painel (`admin/index.astro`); testado abrindo o painel dentro de um iframe: ele saiu da moldura | era 4 |
 
+**Feito em 10/12/2026, depois do OK:**
+1. A branch foi juntada ao `main` e publicada. No ar, `/admin` tem a trava anti-moldura e a CSP.
+2. O `firestore.rules` novo foi publicado no console. Antes estava no ar a 1ª versão das estatísticas, a que tinha o furo; nenhuma visita havia sido gravada ainda. Depois da troca, uma visita de teste foi gravada no formato novo.
+3. A política de senha do Firebase Auth ficou com mínimo de 10, no modo "notificar", para não trancar quem já tem senha antiga. O painel exige 10 em senha nova.
+
 **Pendências que dependem do usuário:**
-1. Dar OK para juntar a branch `blindagem` ao `main` (publica).
-2. Depois disso, publicar o novo `firestore.rules` no console do Firebase. Isso liga as estatísticas e só é seguro **depois** do item 1.
-3. Ligar a política de senha no Firebase Auth (mínimo de 10 caracteres).
-4. Decidir sobre robô no contador: App Check (reCAPTCHA) ou um projeto Firebase só para as estatísticas.
-5. Opcional: reduzir o token do rclone para acesso só aos arquivos que ele criou (`drive.file`).
+1. Robô no contador: escolher App Check (reCAPTCHA) ou um projeto Firebase só para as estatísticas.
+2. Opcional: reduzir o token do rclone para `drive.file`.
