@@ -42,6 +42,7 @@ import {
   documentId,
   Timestamp,
   runTransaction,
+  limit,
 } from "firebase/firestore";
 import { firebaseConfig, EMAIL_DONO } from "./firebase-config";
 
@@ -263,10 +264,12 @@ export interface Visita {
   rolagem: number;
   acoes: string[];
 }
+export const LIMITE_LEITURA = 8000;
 /** Visitas individuais ainda não resumidas, a partir de uma data. */
 export async function lerVisitas(desde?: Date): Promise<Visita[]> {
   const col = collection(db!, "visitas");
-  const r = await getDocs(desde ? query(col, where("quando", ">=", Timestamp.fromDate(desde))) : col);
+  // limite de leitura: se alguém encher o contador de lixo, o painel não gasta a cota grátis inteira
+  const r = await getDocs(desde ? query(col, where("quando", ">=", Timestamp.fromDate(desde)), limit(LIMITE_LEITURA)) : query(col, limit(LIMITE_LEITURA)));
   return r.docs.map((d) => {
     const v = d.data();
     return {

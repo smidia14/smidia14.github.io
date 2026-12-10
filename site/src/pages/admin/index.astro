@@ -57,6 +57,25 @@ const dadosIniciais = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <!-- SEGURANÇA (testado pelo porteiro):
+         1) só roda código do próprio site e do login do Google/Firebase; nada de plugin, <base> ou
+            formulário apontando para outro site;
+         2) o painel não aparece se for aberto DENTRO de outro site (clickjacking: um site falso
+            mostraria o painel por baixo e enganaria o clique). O GitHub Pages não deixa mandar o
+            cabeçalho "frame-ancestors", então a trava é feita aqui. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.google.com https://site-smi.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <style is:inline id="anti-moldura">
+      body {
+        display: none !important;
+      }
+    </style>
+    <script is:inline>
+      if (window.self === window.top) document.getElementById("anti-moldura").remove();
+      else window.top.location = window.self.location;
+    </script>
     <link rel="preload" href={fonteTitulo} as="font" type="font/woff2" crossorigin />
     <title>Área da equipe · SMI</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

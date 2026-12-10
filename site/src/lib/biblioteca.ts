@@ -71,9 +71,12 @@ function montar(caminho: string, e: Entrada): Material | null {
   // disfarçado) nunca aparece para quem visita.
   if (!dadosPdf[id]?.paginas) return null;
   const p = dadosPdf[id];
+  // SEGURANÇA: a capa enviada pelo painel só vale se for imagem do próprio site ou https
+  // (nada de "javascript:" ou "data:"); senão usa a capa padrão. Testado pelo porteiro.
+  const capaEnviada = /^(\/(?!\/)|https:\/\/)/.test(e.capaImagem ?? "") ? e.capaImagem : "";
   const capa =
-    e.capaModo === "imagem" && e.capaImagem
-      ? e.capaImagem
+    e.capaModo === "imagem" && capaEnviada
+      ? capaEnviada
       : e.capaModo === "primeira-pagina" && p.capa
         ? p.capa
         : "padrao";

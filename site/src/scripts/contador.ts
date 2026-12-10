@@ -199,21 +199,26 @@ function iniciar() {
   const enviar = () => {
     if (enviado) return;
     enviado = true;
+    // limite por visita: no máximo 200 páginas contadas por sessão (freia uso abusivo do contador)
+    const enviados = Number(lerArmazenado(sessao, "smi-enviados") ?? "0");
+    if (enviados >= 200) return;
+    guardar(sessao, "smi-enviados", String(enviados + 1));
     if (desde) tempoMs += performance.now() - desde;
     desde = 0;
     const { pais, estado, cidade } = lugar;
     const s = (v: string) => ({ stringValue: v });
     const campos = {
-      pagina: s(corta(location.pathname, 200)),
+      // só os caracteres que as regras aceitam (endereço de página do próprio site)
+      pagina: s(corta(location.pathname.replace(/[^A-Za-z0-9/._~%-]/g, "-").replace(/^\/+/, "/"), 200)),
       titulo: s(corta(document.title.replace(/ · Sociedade Missionária Internacional$/, ""), 200)),
-      origem: s(de),
+      origem: s(corta(de.toLowerCase().replace(/[^a-z0-9().:_ -]/g, ""), 60)),
       sessao: s(idSessao!),
       entrada: { booleanValue: entrada },
       retorno: { booleanValue: retorno },
       dispositivo: s(disp.dispositivo),
       sistema: s(disp.sistema),
       navegador: s(disp.navegador),
-      idioma: s(corta(navigator.language || "", 10)),
+      idioma: s(corta((navigator.language || "").replace(/[^A-Za-z-]/g, ""), 10)),
       pais: s(pais),
       estado: s(estado),
       cidade: s(cidade),

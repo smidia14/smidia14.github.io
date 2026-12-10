@@ -9,6 +9,7 @@
 // O dia é contado no horário de Brasília.
 import * as nuvem from "./nuvem";
 import type { Visita } from "./nuvem";
+import { linkInterno } from "./sanitizar";
 
 // ---------------------------------------------------------------------------
 // Resumo de um dia (ou de um período inteiro, somando os dias)
@@ -427,13 +428,19 @@ function desenhar(d: Carregado, ctx: Contexto) {
     .map((t) => `<span>${t}</span>`)
     .join("");
 
+  // SEGURANÇA: o endereço vem do contador público; só vira link se for página do próprio site
+  const linkPagina = (href: string, texto: string) => {
+    const seguro = linkInterno(href);
+    return seguro ? `<a href="${e(seguro)}" target="_blank" rel="noopener">${e(texto)}</a>` : `<span>${e(texto)}</span>`;
+  };
+
   // páginas
   const paginas = Object.entries(a.pag).sort((x, y) => y[1].v - x[1].v);
   const maiorPagina = paginas[0]?.[1].v ?? 1;
   const linhaPagina = ([href, p]: [string, DadosPagina]) => `
     <tr>
       <td class="est-nome"><span class="est-barra" style="width:${(p.v / maiorPagina) * 100}%"></span>
-        <a href="${e(href)}" target="_blank" rel="noopener">${e(p.n || href)}</a><small>${e(href)}</small></td>
+        ${linkPagina(href, p.n || href)}<small>${e(href)}</small></td>
       <td>${num(p.v)}</td>
       <td>${duracao(p.v ? p.t / p.v : 0)}</td>
       <td>${pct(p.r, p.v * 100)}%</td>
@@ -585,7 +592,7 @@ function desenhar(d: Carregado, ctx: Contexto) {
       ${
         semVisita.length
           ? `<p class="ajuda">Abas do menu e materiais que ninguém abriu. Pode ser que estejam escondidas no menu, com nome pouco claro ou que não interessem mais.</p>
-             <ul class="est-sem-visita">${semVisita.map((p) => `<li><a href="${e(p.href)}" target="_blank" rel="noopener">${e(p.titulo)}</a></li>`).join("")}</ul>`
+             <ul class="est-sem-visita">${semVisita.map((p) => `<li>${linkPagina(p.href, p.titulo)}</li>`).join("")}</ul>`
           : `<p class="ajuda">Todas as abas do menu e materiais tiveram visitas. 🎉</p>`
       }
     </section>`;

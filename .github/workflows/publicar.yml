@@ -31,10 +31,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # SEGURANÇA: antes de tudo, repete os ataques (seguranca/). Se algum passar, nada é publicado.
+  porteiro:
+    name: Porteiro (ataques de segurança)
+    permissions:
+      contents: read
+    uses: ./.github/workflows/porteiro.yml
+
   # Só esta etapa pode gravar no projeto (guardar capas/prévias dos PDFs novos).
   # Ela não instala os pacotes do site, só as 3 bibliotecas de PDF.
   processar:
     name: Processar os PDFs novos
+    needs: porteiro
     runs-on: ubuntu-latest
     permissions:
       contents: write
