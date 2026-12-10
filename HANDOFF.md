@@ -51,5 +51,5 @@ Branch `blindagem` **juntada ao `main` e publicada em 10/12/2026** (publicação
 3. A política de senha do Firebase Auth ficou com mínimo de 10, no modo "notificar", para não trancar quem já tem senha antiga. O painel exige 10 em senha nova.
 
 **Pendências que dependem do usuário:**
-1. Robô no contador: escolher App Check (reCAPTCHA) ou um projeto Firebase só para as estatísticas.
+1. ~~Robô no contador~~: **decidido em 10/12/2026: ficar como está.** As regras fechadas e o porteiro cobrem os ataques sérios. O risco que sobra é um ataque deliberado esgotar a cota grátis diária, e aí o painel não salva até o dia seguinte (o site continua no ar). Se houver sinal de abuso (Firebase → Firestore → Uso), criar um projeto separado para as estatísticas.
 2. Opcional: reduzir o token do rclone para `drive.file`.
