@@ -1,1 +1,4 @@
 node_modules/
+# cópia feita na hora do teste (a original fica na raiz do projeto)
+firestore.rules
+*.log

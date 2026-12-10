@@ -56,7 +56,9 @@ jobs:
 
       - name: "A1, A2, A7, A13, A14, A16 — ataques às regras do banco (emulador)"
         working-directory: seguranca
-        run: npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-porteiro "node --test testes/regras.test.mjs"
+        run: |
+          cp ../firestore.rules firestore.rules
+          npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-porteiro "node --test testes/regras.test.mjs"
 
       - name: "A10 — XSS contra a limpeza do painel"
         working-directory: seguranca

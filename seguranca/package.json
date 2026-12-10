@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Porteiro: repete os ataques da blindagem (A1–A23) e barra a publicação se algum passar.",
   "scripts": {
-    "regras": "firebase emulators:exec --only firestore --project demo-porteiro \"node --test testes/regras.test.mjs\"",
+    "regras": "cp ../firestore.rules firestore.rules && firebase emulators:exec --only firestore --project demo-porteiro \"node --test testes/regras.test.mjs\"",
     "limpeza": "node --test testes/sanitizar.test.mjs",
     "site": "node --test testes/site.test.mjs",
     "segredos": "node --test testes/segredos.test.mjs"
