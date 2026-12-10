@@ -2,6 +2,7 @@
 // Cada teste é um ataque de verdade: se a regra deixar passar, o teste falha e a publicação para.
 // Itens da blindagem: A1, A2, A7, A10, A13, A14, A16.
 import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, getDoc, setDoc, deleteDoc, updateDoc, getDocs, collection, serverTimestamp, Timestamp } from "firebase/firestore";
@@ -121,7 +122,9 @@ describe("A10/A16 — contador de visitas (gravação pública)", () => {
   test("origem com código", () => assertFails(gravarVisita(visita({ origem: "<img src=x onerror=alert(1)>" }))));
   test("lista de cliques enorme", () => assertFails(gravarVisita(visita({ acoes: Array(31).fill("x") }))));
   test("ID que não é da própria sessão", () => assertFails(gravarVisita(visita(), "zzzzzzzzzzzzzzzz-12345678")));
-  test("ID fora do formato", () => assertFails(gravarVisita(visita(), "../equipe/x")));
+  test("ID fora do formato", () => assertFails(gravarVisita(visita(), "abcdefghijklmnop-x")));
+  test("ID tentando sair da pasta (../equipe) é recusado pelo próprio banco", () =>
+    assert.rejects(gravarVisita(visita(), "../equipe/x")));
   test("mudar uma visita já gravada", () => assertFails(updateDoc(doc(deslogado(), "visitas", "aaaaaaaaaaaaaaaa-bbbbbbbb"), { pagina: "/x/" })));
   test("equipe lê as visitas (uso normal)", () => assertSucceeds(getDocs(collection(logado(EQUIPE), "visitas"))));
   test("pessoa de fora (logada) não lê as visitas", () => assertFails(getDocs(collection(logado(ESTRANHO), "visitas"))));
